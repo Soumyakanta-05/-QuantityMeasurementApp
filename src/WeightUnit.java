@@ -1,13 +1,14 @@
 package com.apps.quantitymeasurement;
 
-public enum WeightUnit {
+public enum WeightUnit implements IMeasurable {
 
-    // Base unit: KILOGRAM
-    KILOGRAM(1.0),
-    GRAM(0.001),
-    POUND(0.453592);
+    MILLIGRAM(0.001),
+    GRAM(1.0),
+    KILOGRAM(1000.0),
+    POUND(453.592),
+    TONNE(1_000_000.0);
 
-    private final double conversionFactor; // to kg
+    private final double conversionFactor;
 
     WeightUnit(double conversionFactor) {
         this.conversionFactor = conversionFactor;
@@ -17,13 +18,15 @@ public enum WeightUnit {
         return conversionFactor;
     }
 
-    // Convert to base unit (kg)
     public double convertToBaseUnit(double value) {
-        return Math.round(value * conversionFactor * 100.0) / 100.0;
+        return value * conversionFactor;
     }
 
-    // Convert from base unit (kg) to this unit
     public double convertFromBaseUnit(double baseValue) {
-        return Math.round((baseValue / conversionFactor) * 100.0) / 100.0;
+        return baseValue / conversionFactor;
+    }
+
+    public String getUnitName() {
+        return this.name();
     }
 }
