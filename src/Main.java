@@ -2,87 +2,35 @@ package com.apps.quantitymeasurement;
 
 public class Main {
 
-    // ---------- UC1: Feet ----------
-    static class Feet {
-        private final double value;
-
-        public Feet(double value) {
-            this.value = value;
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-
-            if (this == obj) return true;
-
-            if (obj == null || this.getClass() != obj.getClass()) return false;
-
-            Feet other = (Feet) obj;
-
-            return Double.compare(this.value, other.value) == 0;
-        }
+    // Generic comparison method
+    public static boolean demonstrateLengthEquality(Length l1, Length l2) {
+        return l1.equals(l2);
     }
 
-    // ---------- UC2: Inches ----------
-    static class Inches {
-        private final double value;
-
-        public Inches(double value) {
-            this.value = value;
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-
-            if (this == obj) return true;
-
-            if (obj == null || this.getClass() != obj.getClass()) return false;
-
-            Inches other = (Inches) obj;
-
-            return Double.compare(this.value, other.value) == 0;
-        }
-    }
-
-    // ---------- Separate method for Feet equality ----------
     public static void demonstrateFeetEquality() {
+        Length l1 = new Length(1.0, Length.LengthUnit.FEET);
+        Length l2 = new Length(1.0, Length.LengthUnit.FEET);
 
-        Feet f1 = new Feet(1.0);
-        Feet f2 = new Feet(1.0);
-
-        boolean result = f1.equals(f2);
-
-        System.out.println("Input: 1.0 ft and 1.0 ft");
-
-        if (result) {
-            System.out.println("Output: Equal (true)");
-        } else {
-            System.out.println("Output: Not Equal (false)");
-        }
+        System.out.println("Feet Equality: " + l1.equals(l2));
     }
 
-    // ---------- Separate method for Inches equality ----------
     public static void demonstrateInchesEquality() {
+        Length l1 = new Length(1.0, Length.LengthUnit.INCHES);
+        Length l2 = new Length(1.0, Length.LengthUnit.INCHES);
 
-        Inches i1 = new Inches(1.0);
-        Inches i2 = new Inches(1.0);
-
-        boolean result = i1.equals(i2);
-
-        System.out.println("Input: 1.0 inch and 1.0 inch");
-
-        if (result) {
-            System.out.println("Output: Equal (true)");
-        } else {
-            System.out.println("Output: Not Equal (false)");
-        }
+        System.out.println("Inches Equality: " + l1.equals(l2));
     }
 
-    // ---------- Main Method ----------
-    public static void main(String[] args) {
+    public static void demonstrateFeetInchesComparison() {
+        Length l1 = new Length(1.0, Length.LengthUnit.FEET);
+        Length l2 = new Length(12.0, Length.LengthUnit.INCHES);
 
-        // UC2 execution
-        demonstrateInchesEquality();
+        System.out.println("Feet-Inches Comparison: " + l1.equals(l2));
+    }
+
+    public static void main(String[] args) {
         demonstrateFeetEquality();
+        demonstrateInchesEquality();
+        demonstrateFeetInchesComparison();
     }
 }
