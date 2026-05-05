@@ -5,7 +5,7 @@ public class Length {
     private final double value;
     private final LengthUnit unit;
 
-    // Base unit = inches
+    // Base unit = INCHES
     public enum LengthUnit {
         FEET(12.0),
         INCHES(1.0),
@@ -26,58 +26,78 @@ public class Length {
     // Constructor
     public Length(double value, LengthUnit unit) {
         if (unit == null || !Double.isFinite(value)) {
-            throw new IllegalArgumentException("Invalid input");
+            throw new IllegalArgumentException("Invalid value or unit");
         }
         this.value = value;
         this.unit = unit;
     }
 
-    // Convert to base unit (inches)
+    public double getValue() {
+        return value;
+    }
+
+    public LengthUnit getUnit() {
+        return unit;
+    }
+
+    // Convert to base unit (INCHES)
     private double convertToBaseUnit() {
-        return value * unit.getConversionFactor();
+        return this.value * this.unit.getConversionFactor();
     }
 
-    // Convert from base to target unit
-    private double convertFromBase(double baseValue, LengthUnit target) {
-        double result = baseValue / target.getConversionFactor();
-        return Math.round(result * 100.0) / 100.0;
+    // Convert from base unit to target unit
+    private double convertFromBase(double baseValue, LengthUnit targetUnit) {
+        return Math.round((baseValue / targetUnit.getConversionFactor()) * 100.0) / 100.0;
     }
 
-    // UC5: Static conversion
-    public static double convert(double value, LengthUnit from, LengthUnit to) {
-        if (from == null || to == null || !Double.isFinite(value)) {
-            throw new IllegalArgumentException("Invalid input");
-        }
-        double base = value * from.getConversionFactor();
-        return base / to.getConversionFactor();
-    }
-
-    // UC5: Instance conversion
+    // ================= UC5 =================
     public Length convertTo(LengthUnit targetUnit) {
         if (targetUnit == null) {
             throw new IllegalArgumentException("Target unit cannot be null");
         }
+
         double base = convertToBaseUnit();
         double converted = convertFromBase(base, targetUnit);
+
         return new Length(converted, targetUnit);
     }
 
-    // UC6: Addition
+    // ================= UC6 =================
+    // Add → result in THIS unit
     public Length add(Length that) {
         if (that == null) {
             throw new IllegalArgumentException("Length cannot be null");
         }
-
-        double sumBase = this.convertToBaseUnit() + that.convertToBaseUnit();
-        double resultValue = convertFromBase(sumBase, this.unit);
-
-        return new Length(resultValue, this.unit);
+        return addAndConvert(that, this.unit);
     }
 
-    // Equality
+    // ================= UC7 =================
+    // Add → result in TARGET unit
+    public Length add(Length that, LengthUnit targetUnit) {
+        if (that == null || targetUnit == null) {
+            throw new IllegalArgumentException("Invalid input");
+        }
+        return addAndConvert(that, targetUnit);
+    }
+
+    // Common logic (used by UC6 & UC7)
+    private Length addAndConvert(Length that, LengthUnit targetUnit) {
+        double base1 = this.convertToBaseUnit();
+        double base2 = that.convertToBaseUnit();
+
+        double sumBase = base1 + base2;
+
+        double result = convertFromBase(sumBase, targetUnit);
+
+        return new Length(result, targetUnit);
+    }
+
+    // ================= Equality =================
     private boolean compare(Length that) {
-        return Double.compare(this.convertToBaseUnit(),
-                that.convertToBaseUnit()) == 0;
+        return Double.compare(
+                Math.round(this.convertToBaseUnit() * 100.0),
+                Math.round(that.convertToBaseUnit() * 100.0)
+        ) == 0;
     }
 
     @Override
@@ -90,7 +110,7 @@ public class Length {
 
     @Override
     public int hashCode() {
-        return Double.hashCode(convertToBaseUnit());
+        return Double.hashCode(Math.round(convertToBaseUnit() * 100.0));
     }
 
     @Override
