@@ -2,8 +2,8 @@ package com.apps.quantitymeasurement;
 
 public class Length {
 
-    private double value;
-    private LengthUnit unit;
+    private final double value;
+    private final LengthUnit unit;
 
     // Base unit = inches
     public enum LengthUnit {
@@ -23,6 +23,7 @@ public class Length {
         }
     }
 
+    // Constructor
     public Length(double value, LengthUnit unit) {
         if (unit == null || !Double.isFinite(value)) {
             throw new IllegalArgumentException("Invalid input");
@@ -31,34 +32,50 @@ public class Length {
         this.unit = unit;
     }
 
-    // Convert to base (inches)
+    // Convert to base unit (inches)
     private double convertToBaseUnit() {
         return value * unit.getConversionFactor();
     }
 
-    // ✅ UC5: Static conversion method
+    // Convert from base to target unit
+    private double convertFromBase(double baseValue, LengthUnit target) {
+        double result = baseValue / target.getConversionFactor();
+        return Math.round(result * 100.0) / 100.0;
+    }
+
+    // UC5: Static conversion
     public static double convert(double value, LengthUnit from, LengthUnit to) {
         if (from == null || to == null || !Double.isFinite(value)) {
             throw new IllegalArgumentException("Invalid input");
         }
-
         double base = value * from.getConversionFactor();
         return base / to.getConversionFactor();
     }
 
-    // ✅ UC5: Instance method (returns new object)
+    // UC5: Instance conversion
     public Length convertTo(LengthUnit targetUnit) {
-        double convertedValue = convert(this.value, this.unit, targetUnit);
-
-        // round to 2 decimal places
-        convertedValue = Math.round(convertedValue * 100.0) / 100.0;
-
-        return new Length(convertedValue, targetUnit);
+        if (targetUnit == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
+        }
+        double base = convertToBaseUnit();
+        double converted = convertFromBase(base, targetUnit);
+        return new Length(converted, targetUnit);
     }
 
-    // equals (same as UC4)
-    public boolean compare(Length that) {
-        if (that == null) return false;
+    // UC6: Addition
+    public Length add(Length that) {
+        if (that == null) {
+            throw new IllegalArgumentException("Length cannot be null");
+        }
+
+        double sumBase = this.convertToBaseUnit() + that.convertToBaseUnit();
+        double resultValue = convertFromBase(sumBase, this.unit);
+
+        return new Length(resultValue, this.unit);
+    }
+
+    // Equality
+    private boolean compare(Length that) {
         return Double.compare(this.convertToBaseUnit(),
                 that.convertToBaseUnit()) == 0;
     }
