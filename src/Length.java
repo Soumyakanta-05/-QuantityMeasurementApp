@@ -9,8 +9,8 @@ public class Length {
     public enum LengthUnit {
         FEET(12.0),
         INCHES(1.0),
-        YARDS(36.0),          // 1 yard = 36 inches
-        CENTIMETERS(0.393701); // 1 cm = 0.393701 inches
+        YARDS(36.0),
+        CENTIMETERS(0.393701);
 
         private final double conversionFactor;
 
@@ -23,22 +23,41 @@ public class Length {
         }
     }
 
-    // Constructor
     public Length(double value, LengthUnit unit) {
-        if (unit == null) {
-            throw new IllegalArgumentException("Unit cannot be null");
+        if (unit == null || !Double.isFinite(value)) {
+            throw new IllegalArgumentException("Invalid input");
         }
         this.value = value;
         this.unit = unit;
     }
 
-    // Convert to base unit (inches)
+    // Convert to base (inches)
     private double convertToBaseUnit() {
-        return this.value * this.unit.getConversionFactor();
+        return value * unit.getConversionFactor();
     }
 
-    // Compare method
-    public boolean compare(com.apps.quantitymeasurement.Length that) {
+    // ✅ UC5: Static conversion method
+    public static double convert(double value, LengthUnit from, LengthUnit to) {
+        if (from == null || to == null || !Double.isFinite(value)) {
+            throw new IllegalArgumentException("Invalid input");
+        }
+
+        double base = value * from.getConversionFactor();
+        return base / to.getConversionFactor();
+    }
+
+    // ✅ UC5: Instance method (returns new object)
+    public Length convertTo(LengthUnit targetUnit) {
+        double convertedValue = convert(this.value, this.unit, targetUnit);
+
+        // round to 2 decimal places
+        convertedValue = Math.round(convertedValue * 100.0) / 100.0;
+
+        return new Length(convertedValue, targetUnit);
+    }
+
+    // equals (same as UC4)
+    public boolean compare(Length that) {
         if (that == null) return false;
         return Double.compare(this.convertToBaseUnit(),
                 that.convertToBaseUnit()) == 0;
@@ -47,9 +66,9 @@ public class Length {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        com.apps.quantitymeasurement.Length that = (com.apps.quantitymeasurement.Length) o;
-        return this.compare(that);
+        if (!(o instanceof Length)) return false;
+        Length that = (Length) o;
+        return compare(that);
     }
 
     @Override
@@ -57,19 +76,8 @@ public class Length {
         return Double.hashCode(convertToBaseUnit());
     }
 
-    // Testing UC4
-    public static void main(String[] args) {
-
-        Length l1 = new Length(1.0, LengthUnit.FEET);
-        Length l2 = new Length(12.0, LengthUnit.INCHES);
-        System.out.println(l1.equals(l2)); // true
-
-        Length l3 = new Length(1.0, LengthUnit.YARDS);
-        Length l4 = new Length(36.0, LengthUnit.INCHES);
-        System.out.println(l3.equals(l4)); // true
-
-        Length l5 = new Length(100.0, LengthUnit.CENTIMETERS);
-        Length l6 = new Length(39.3701, LengthUnit.INCHES);
-        System.out.println(l5.equals(l6)); // true
+    @Override
+    public String toString() {
+        return String.format("%.2f %s", value, unit);
     }
 }
