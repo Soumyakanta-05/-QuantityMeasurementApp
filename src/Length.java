@@ -1,69 +1,33 @@
 package com.apps.quantitymeasurement;
 
+import java.util.Objects;
+
 public class Length {
 
-    private final double value;
-    private final LengthUnit unit;
+    private double value;
+    private LengthUnit unit;
 
-    // Base unit = INCHES
-    public enum LengthUnit {
-        FEET(12.0),
-        INCHES(1.0),
-        YARDS(36.0),
-        CENTIMETERS(0.393701);
-
-        private final double conversionFactor;
-
-        LengthUnit(double conversionFactor) {
-            this.conversionFactor = conversionFactor;
-        }
-
-        public double getConversionFactor() {
-            return conversionFactor;
-        }
-    }
-
-    // Constructor
     public Length(double value, LengthUnit unit) {
         if (unit == null || !Double.isFinite(value)) {
-            throw new IllegalArgumentException("Invalid value or unit");
+            throw new IllegalArgumentException("Invalid length value or unit");
         }
         this.value = value;
         this.unit = unit;
     }
 
-    public double getValue() {
-        return value;
-    }
-
-    public LengthUnit getUnit() {
-        return unit;
-    }
-
-    // Convert to base unit (INCHES)
-    private double convertToBaseUnit() {
-        return this.value * this.unit.getConversionFactor();
-    }
-
-    // Convert from base unit to target unit
-    private double convertFromBase(double baseValue, LengthUnit targetUnit) {
-        return Math.round((baseValue / targetUnit.getConversionFactor()) * 100.0) / 100.0;
-    }
-
-    // ================= UC5 =================
+    // Convert this length to another unit
     public Length convertTo(LengthUnit targetUnit) {
         if (targetUnit == null) {
             throw new IllegalArgumentException("Target unit cannot be null");
         }
 
-        double base = convertToBaseUnit();
-        double converted = convertFromBase(base, targetUnit);
+        double baseValue = unit.convertToBaseUnit(value);
+        double converted = targetUnit.convertFromBaseUnit(baseValue);
 
         return new Length(converted, targetUnit);
     }
 
-    // ================= UC6 =================
-    // Add → result in THIS unit
+    // UC6 → Add (result in first operand unit)
     public Length add(Length that) {
         if (that == null) {
             throw new IllegalArgumentException("Length cannot be null");
@@ -71,8 +35,7 @@ public class Length {
         return addAndConvert(that, this.unit);
     }
 
-    // ================= UC7 =================
-    // Add → result in TARGET unit
+    // UC7 → Add with target unit
     public Length add(Length that, LengthUnit targetUnit) {
         if (that == null || targetUnit == null) {
             throw new IllegalArgumentException("Invalid input");
@@ -80,41 +43,40 @@ public class Length {
         return addAndConvert(that, targetUnit);
     }
 
-    // Common logic (used by UC6 & UC7)
+    // Core logic (used by both add methods)
     private Length addAndConvert(Length that, LengthUnit targetUnit) {
-        double base1 = this.convertToBaseUnit();
-        double base2 = that.convertToBaseUnit();
+
+        double base1 = this.unit.convertToBaseUnit(this.value);
+        double base2 = that.unit.convertToBaseUnit(that.value);
 
         double sumBase = base1 + base2;
 
-        double result = convertFromBase(sumBase, targetUnit);
+        double result = targetUnit.convertFromBaseUnit(sumBase);
 
         return new Length(result, targetUnit);
     }
 
-    // ================= Equality =================
-    private boolean compare(Length that) {
-        return Double.compare(
-                Math.round(this.convertToBaseUnit() * 100.0),
-                Math.round(that.convertToBaseUnit() * 100.0)
-        ) == 0;
-    }
-
+    // Equality (based on base unit comparison)
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Length)) return false;
+
         Length that = (Length) o;
-        return compare(that);
+
+        double thisBase = this.unit.convertToBaseUnit(this.value);
+        double thatBase = that.unit.convertToBaseUnit(that.value);
+
+        return Math.abs(thisBase - thatBase) < 0.01;
     }
 
     @Override
     public int hashCode() {
-        return Double.hashCode(Math.round(convertToBaseUnit() * 100.0));
+        return Objects.hash(unit.convertToBaseUnit(value));
     }
 
     @Override
     public String toString() {
-        return String.format("%.2f %s", value, unit);
+        return "Quantity(" + value + ", " + unit + ")";
     }
 }
